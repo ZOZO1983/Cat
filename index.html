@@ -907,8 +907,13 @@
       return (
         SUPABASE_URL &&
         SUPABASE_ANON_KEY &&
+        SUPABASE_URL.startsWith("https://") &&
+        SUPABASE_URL.includes(".supabase.co") &&
         !SUPABASE_URL.includes("你的專案代號") &&
-        !SUPABASE_ANON_KEY.includes("你的_ANON_")
+        !SUPABASE_URL.includes("https://我的.") &&
+        !SUPABASE_ANON_KEY.includes("你的_ANON_") &&
+        SUPABASE_ANON_KEY.trim() !== "我的" &&
+        SUPABASE_ANON_KEY.trim().length > 10
       );
     }
 
@@ -1036,11 +1041,12 @@
     }
 
     async function fetchCloudPayload() {
-      const url = `${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?room_id=eq.${encodeURIComponent(ROOM_ID)}&select=payload`;
+      const cleanUrl = SUPABASE_URL.trim().replace(/\/+$/, "");
+      const url = `${cleanUrl}/rest/v1/${SUPABASE_TABLE}?room_id=eq.${encodeURIComponent(ROOM_ID)}&select=payload`;
       const res = await fetch(url, {
         headers: {
-          apikey: SUPABASE_ANON_KEY,
-          Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+          apikey: SUPABASE_ANON_KEY.trim(),
+          Authorization: `Bearer ${SUPABASE_ANON_KEY.trim()}`,
           "Cache-Control": "no-cache"
         }
       });
@@ -1050,13 +1056,14 @@
     }
 
     async function patchCloudPayload(nextState) {
-      const url = `${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?room_id=eq.${encodeURIComponent(ROOM_ID)}`;
+      const cleanUrl = SUPABASE_URL.trim().replace(/\/+$/, "");
+      const url = `${cleanUrl}/rest/v1/${SUPABASE_TABLE}?room_id=eq.${encodeURIComponent(ROOM_ID)}`;
       const res = await fetch(url, {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
-          apikey: SUPABASE_ANON_KEY,
-          Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+          apikey: SUPABASE_ANON_KEY.trim(),
+          Authorization: `Bearer ${SUPABASE_ANON_KEY.trim()}`,
           Prefer: "return=minimal"
         },
         body: JSON.stringify({
