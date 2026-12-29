@@ -1,0 +1,2202 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>貓咪日常紀錄</title>
+  <style>
+    @font-face {
+      font-family: "AptosLatin";
+      src: local("Aptos");
+      unicode-range: U+0000-024F, U+1E00-1EFF, U+2000-206F, U+20A0-20CF, U+2100-214F;
+    }
+    :root {
+      --font-main: "AptosLatin", "Aptos", "Microsoft JhengHei", sans-serif;
+      --bg: #F5F7F8;
+      --card: #FFFFFF;
+      --accent-yellow: #F4CE14;
+      --primary: #495E57;
+      --primary-hover: #384943;
+      --primary-ink: #FFFFFF;
+      --text: #45474B;
+      --heading: #495E57;
+      --muted: #65696E;
+      --surface-soft: #F5F7F8;
+      --surface-yellow-soft: #FDF9E2;
+      --surface-green-soft: #EAF0EE;
+      --border: #DCE2E6;
+      --border-strong: #495E57;
+      --ok: #495E57;
+      --ok-deep: #495E57;
+      --warn: #F4CE14;
+      --over: #B84A39;
+    }
+    * { box-sizing: border-box; }
+    body, input, select, button, textarea, table {
+      font-family: var(--font-main);
+    }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: var(--card);
+      border-bottom: 3px solid var(--accent-yellow);
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    header h1 { margin: 0; font-size: 1.25rem; color: var(--heading); }
+    .container {
+      max-width: 1180px;
+      margin: 20px auto;
+      padding: 0 16px 48px;
+      display: grid;
+      gap: 18px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 18px;
+    }
+    .cat-edit-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .cat-edit-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      background: var(--surface-soft);
+      display: grid;
+      gap: 8px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 2px 6px rgba(69, 71, 75, 0.06);
+    }
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 1.05rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      color: var(--heading);
+    }
+    .card h3 {
+      margin: 0 0 10px;
+      font-size: 0.96rem;
+      color: var(--heading);
+    }
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+    input, select, button {
+      font-size: inherit;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+    }
+    input, select {
+      width: 100%;
+      background: #fff;
+      color: var(--text);
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(73, 94, 87, 0.18);
+    }
+    button {
+      cursor: pointer;
+      background: var(--primary);
+      color: var(--primary-ink);
+      border-color: var(--primary);
+      font-weight: 700;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+    button:hover {
+      background: var(--accent-yellow);
+      border-color: var(--accent-yellow);
+      color: var(--text);
+    }
+    button.secondary {
+      background: var(--surface-soft);
+      color: var(--text);
+      border-color: var(--border);
+      font-weight: 600;
+    }
+    button.secondary:hover {
+      background: var(--accent-yellow);
+      border-color: var(--accent-yellow);
+      color: var(--text);
+    }
+    button.danger {
+      background: #fff;
+      color: var(--over);
+      border-color: #E2A9A0;
+      padding: 4px 8px;
+      font-size: 0.8rem;
+    }
+    button.danger:hover {
+      background: #FDF1EF;
+      color: var(--over);
+    }
+    .row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .cat-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+    }
+    .cat-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      background: var(--surface-soft);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .cat-box.active {
+      border: 2px solid var(--primary);
+      background: var(--surface-yellow-soft);
+    }
+    .cat-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 4px;
+      gap: 6px;
+    }
+    .cat-name { font-weight: 700; font-size: 1.05rem; color: var(--heading); }
+    .cat-age-tag { font-size: 0.8rem; color: var(--muted); font-weight: 700; }
+    .cat-meta {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: grid;
+      gap: 3px;
+    }
+    .progress-bar {
+      height: 8px;
+      background: #E4E8EA;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 6px 0;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      transition: width 0.2s;
+    }
+    .progress-fill.warn { background: var(--accent-yellow); }
+    .progress-fill.over { background: var(--over); }
+    .progress-fill.share { background: var(--primary); }
+    .progress-fill.shop { background: var(--accent-yellow); }
+    .calc-preview {
+      background: var(--surface-yellow-soft);
+      border: 1px solid var(--accent-yellow);
+      border-radius: 10px;
+      padding: 12px;
+      margin: 12px 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+    }
+    .calc-big { font-size: 1.2rem; font-weight: 700; color: var(--ok-deep); }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      background: var(--surface-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .tab-btn.active {
+      background: var(--accent-yellow);
+      color: var(--text);
+      border-color: var(--accent-yellow);
+      font-weight: 700;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th { color: var(--muted); font-weight: 700; font-size: 0.8rem; }
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .badge-care {
+      background: var(--surface-green-soft);
+      border-color: var(--primary);
+      color: var(--heading);
+      font-weight: 600;
+    }
+    .badge-symptom {
+      background: #FDF1EF;
+      border-color: #E2A9A0;
+      color: var(--over);
+      font-weight: 600;
+    }
+    .badge-shop {
+      background: var(--surface-yellow-soft);
+      border-color: var(--accent-yellow);
+      color: var(--text);
+      font-weight: 600;
+    }
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+    }
+    .sync-pill.synced {
+      background: var(--surface-green-soft);
+      border-color: var(--primary);
+      color: var(--heading);
+    }
+    .sync-pill.syncing {
+      background: var(--surface-yellow-soft);
+      border-color: var(--accent-yellow);
+      color: var(--text);
+    }
+    .sync-pill.error {
+      background: #FDF1EF;
+      border-color: #E2A9A0;
+      color: var(--over);
+    }
+    .price-up { color: var(--over); font-weight: 700; }
+    .price-down { color: var(--ok-deep); font-weight: 700; }
+    .price-same { color: var(--muted); font-weight: 600; }
+    .track-row { cursor: pointer; }
+    .track-row:hover { background: var(--surface-soft); }
+    .track-row.selected { background: var(--surface-yellow-soft); }
+    .detail-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+    }
+    .stat-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .kpi-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: var(--surface-soft);
+    }
+    .kpi-val {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-top: 2px;
+      color: var(--heading);
+    }
+    .share-item {
+      margin-bottom: 10px;
+    }
+    .share-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.86rem;
+      gap: 8px;
+    }
+    .muted { color: var(--muted); font-size: 0.85rem; }
+    .save-hint { font-size: 0.82rem; color: var(--ok-deep); font-weight: 600; }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .scroll-box { max-height: 260px; overflow-y: auto; overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🐱 貓咪日常紀錄</h1>
+    <div class="toolbar">
+      <span class="sync-pill" id="syncStatusBadge">初始化中...</span>
+      <button type="button" class="secondary" onclick="manualCloudSync()">重新同步</button>
+      <label for="viewDate" style="margin:0; font-size:0.85rem;">基準日期：</label>
+      <input type="date" id="viewDate" style="width:auto;" />
+      <button type="button" class="secondary" onclick="exportData()">匯出備份 JSON</button>
+      <button type="button" class="secondary" onclick="document.getElementById('importFile').click()">匯入備份</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)" />
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 四貓總覽 -->
+    <section class="card">
+      <h2>
+        <span>四貓狀態總覽（點選卡片可快速切換貓咪）</span>
+        <span class="muted" id="summaryDateLabel"></span>
+      </h2>
+      <div class="cat-summary-grid" id="catSummaryGrid"></div>
+    </section>
+
+    <!-- 餵食輸入 & 餵食歷史紀錄 -->
+    <div class="grid-2">
+      <section class="card">
+        <h2>餵食輸入</h2>
+        <div class="row">
+          <div>
+            <label for="feedCat">選擇貓咪</label>
+            <select id="feedCat" onchange="onFeedCatChange()"></select>
+          </div>
+          <div>
+            <label for="feedBrand">1. 選擇品牌</label>
+            <select id="feedBrand" onchange="onFeedBrandChange()"></select>
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="feedFood">2. 選擇品項</label>
+            <select id="feedFood" onchange="updateCalc()"></select>
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="calcMode">計算模式</label>
+            <select id="calcMode" onchange="onModeChange()">
+              <option value="byGrams">輸入克數 → 算熱量</option>
+              <option value="byKcal">輸入熱量 → 算克數</option>
+              <option value="remainTarget">自動補足剩餘目標熱量</option>
+            </select>
+          </div>
+          <div id="inputGramsWrap">
+            <label for="inputGrams">餵食量 (g)</label>
+            <input type="number" id="inputGrams" min="0" step="0.5" value="20" oninput="updateCalc()" />
+          </div>
+          <div id="inputKcalWrap" style="display:none;">
+            <label for="inputKcal">想餵熱量 (kcal)</label>
+            <input type="number" id="inputKcal" min="0" step="1" value="60" oninput="updateCalc()" />
+          </div>
+        </div>
+
+        <div class="calc-preview">
+          <div>
+            <div class="muted">試算結果</div>
+            <div class="calc-big" id="calcResultText">20.0 g → 0.0 kcal</div>
+            <div class="muted" id="calcSubText"></div>
+          </div>
+          <button type="button" onclick="addFeedingLog()">記錄這餐</button>
+        </div>
+
+        <div class="row" style="margin-bottom:0;">
+          <div>
+            <label for="feedNote">備註（選填）</label>
+            <input type="text" id="feedNote" placeholder="例如：早餐主食罐" />
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>
+          <span>餵食歷史紀錄</span>
+          <select id="filterFeedCat" style="width:auto; font-size:0.85rem; padding:4px 8px;" onchange="renderFeedLogs()">
+            <option value="ALL">全部貓咪</option>
+          </select>
+        </h2>
+        <div class="scroll-box">
+          <table>
+            <thead>
+              <tr>
+                <th>時間</th>
+                <th>貓咪</th>
+                <th>食物</th>
+                <th>用量</th>
+                <th>熱量</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="feedLogBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- 日常照護 & 照護歷史紀錄 -->
+    <div class="grid-2">
+      <section class="card">
+        <h2>日常照護</h2>
+        <div class="tabs">
+          <button type="button" class="tab-btn active" data-care="weight" onclick="switchCareTab('weight')">⚖️ 體重</button>
+          <button type="button" class="tab-btn" data-care="supplement" onclick="switchCareTab('supplement')">💊 保健品</button>
+          <button type="button" class="tab-btn" data-care="flea" onclick="switchCareTab('flea')">🛡️ 蚤滴</button>
+          <button type="button" class="tab-btn" data-care="nails" onclick="switchCareTab('nails')">✂️ 指甲修剪</button>
+          <button type="button" class="tab-btn" data-care="symptom" onclick="switchCareTab('symptom')">🩺 生理症狀</button>
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="careCat">貓咪</label>
+            <select id="careCat" onchange="onCareCatChange()"></select>
+          </div>
+          <div>
+            <label for="careDate">日期</label>
+            <input type="date" id="careDate" />
+          </div>
+        </div>
+
+        <div id="careForm-weight">
+          <div class="row">
+            <div>
+              <label for="weightKg">體重 (kg)</label>
+              <input type="number" id="weightKg" min="0.1" max="30" step="0.01" placeholder="例如：4.35" />
+            </div>
+            <div>
+              <label for="weightNote">備註（選填）</label>
+              <input type="text" id="weightNote" placeholder="例如：飯前空腹秤重" />
+            </div>
+          </div>
+          <button type="button" onclick="addCareLog('weight')">儲存體重紀錄</button>
+        </div>
+
+        <div id="careForm-supplement" style="display:none;">
+          <div class="row">
+            <div>
+              <label for="suppSelect">選擇保健品</label>
+              <select id="suppSelect" onchange="onSuppSelectChange()"></select>
+            </div>
+            <div>
+              <label for="suppDose">用量 / 備註</label>
+              <input type="text" id="suppDose" placeholder="例如：1 顆 / 半匙混罐頭" />
+            </div>
+          </div>
+          <button type="button" onclick="addCareLog('supplement')">儲存保健品紀錄</button>
+        </div>
+
+        <div id="careForm-flea" style="display:none;">
+          <div class="row">
+            <div>
+              <label for="fleaSelect">選擇蚤滴</label>
+              <select id="fleaSelect" onchange="onFleaSelectChange()"></select>
+            </div>
+            <div>
+              <label for="fleaNote">備註（選填）</label>
+              <input type="text" id="fleaNote" placeholder="例如：滴於後頸皮膚" />
+            </div>
+          </div>
+          <button type="button" onclick="addCareLog('flea')">儲存蚤滴紀錄</button>
+        </div>
+
+        <div id="careForm-nails" style="display:none;">
+          <div class="row">
+            <div>
+              <label for="nailsDetail">修剪範圍 / 備註</label>
+              <input type="text" id="nailsDetail" placeholder="例如：四隻腳全剪 / 僅剪前腳" />
+            </div>
+          </div>
+          <button type="button" onclick="addCareLog('nails')">儲存指甲修剪紀錄</button>
+        </div>
+
+        <div id="careForm-symptom" style="display:none;">
+          <div class="row">
+            <div>
+              <label for="symptomType">生理症狀</label>
+              <select id="symptomType" onchange="onSymptomTypeChange()">
+                <option value="嘔吐">嘔吐</option>
+                <option value="拉肚子">拉肚子</option>
+                <option value="咳嗽">咳嗽</option>
+                <option value="其他">其他</option>
+              </select>
+            </div>
+            <div>
+              <label for="symptomSeverity">程度（選填）</label>
+              <select id="symptomSeverity">
+                <option value="">未指定</option>
+                <option value="輕微">輕微</option>
+                <option value="中度">中度</option>
+                <option value="嚴重">嚴重</option>
+              </select>
+            </div>
+          </div>
+          <div class="row" id="symptomOtherWrap" style="display:none;">
+            <div>
+              <label for="symptomOtherName">其他症狀名稱</label>
+              <input type="text" id="symptomOtherName" placeholder="例如：打噴嚏、流眼淚、食慾下降" />
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label for="symptomNote">症狀細節 / 備註（選填）</label>
+              <input type="text" id="symptomNote" placeholder="例如：吐出毛球、軟便1次、乾咳" />
+            </div>
+          </div>
+          <button type="button" onclick="addCareLog('symptom')">儲存生理症狀紀錄</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>
+          <span>照護歷史紀錄</span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <select id="filterCareType" style="width:auto; font-size:0.85rem; padding:4px 8px;" onchange="renderCareLogs()">
+              <option value="ALL">全部項目</option>
+              <option value="weight">體重</option>
+              <option value="supplement">保健品</option>
+              <option value="flea">蚤滴</option>
+              <option value="nails">指甲修剪</option>
+              <option value="symptom">生理症狀</option>
+            </select>
+            <select id="filterCareCat" style="width:auto; font-size:0.85rem; padding:4px 8px;" onchange="renderCareLogs()">
+              <option value="ALL">全部貓咪</option>
+            </select>
+          </div>
+        </h2>
+        <div class="scroll-box">
+          <table>
+            <thead>
+              <tr>
+                <th>日期</th>
+                <th>貓咪</th>
+                <th>項目</th>
+                <th>內容</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="careLogBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- 貓咪費用紀錄 & 價格追蹤 -->
+    <div class="grid-2">
+      <section class="card">
+        <h2>🛒 貓咪費用紀錄</h2>
+        <div class="row">
+          <div>
+            <label for="buyItemName">物品 / 醫療項目名稱</label>
+            <input type="text" id="buyItemName" placeholder="例如：主食罐 / 血檢 / 疫苗" />
+          </div>
+          <div>
+            <label for="buyCategory">分類</label>
+            <select id="buyCategory">
+              <option value="飼料">飼料</option>
+              <option value="罐頭">罐頭</option>
+              <option value="零食">零食</option>
+              <option value="保健品">保健品</option>
+              <option value="蚤滴">蚤滴</option>
+              <option value="貓砂">貓砂</option>
+              <option value="醫療">醫療</option>
+              <option value="其他用品">其他用品</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="buyChannelSelect">購買 / 診療通路</label>
+            <select id="buyChannelSelect" onchange="applyBuyChannel()">
+              <option value="">-- 選擇或自訂通路 --</option>
+              <option value="蝦皮">蝦皮</option>
+              <option value="Momo">Momo</option>
+              <option value="PChome">PChome</option>
+              <option value="寵物店">寵物店</option>
+              <option value="獸醫院">獸醫院</option>
+              <option value="品牌官網">品牌官網</option>
+            </select>
+          </div>
+          <div>
+            <label for="buyChannel">通路名稱</label>
+            <input type="text" id="buyChannel" placeholder="例如：蝦皮官方旗艦店 / 某某動物醫院" />
+          </div>
+          <div>
+            <label for="buyDate">日期</label>
+            <input type="date" id="buyDate" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="buyTotalPrice">總金額 (元)</label>
+            <input type="number" id="buyTotalPrice" min="0" step="1" placeholder="例如：1200" oninput="updateUnitPricePreview()" />
+          </div>
+          <div>
+            <label for="buyQty">數量</label>
+            <input type="number" id="buyQty" min="0.01" step="any" value="1" placeholder="例如：24" oninput="updateUnitPricePreview()" />
+          </div>
+          <div>
+            <label for="buyCat">適用對象</label>
+            <select id="buyCat"></select>
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="buyNote">備註（選填）</label>
+            <input type="text" id="buyNote" placeholder="例如：24罐/箱、雙11折扣、含運" />
+          </div>
+        </div>
+
+        <div class="muted" id="buyUnitPreview" style="margin-bottom:10px;">單個價格：0 元</div>
+
+        <button type="button" onclick="addPurchaseLog()" style="margin-bottom:14px;">儲存費用紀錄並追蹤價格</button>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+          <span class="muted">費用明細</span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <select id="filterBuyCat" style="width:auto; font-size:0.82rem; padding:4px 8px;" onchange="renderPurchaseLogs()">
+              <option value="ALL">全部分類</option>
+              <option value="飼料">飼料</option>
+              <option value="罐頭">罐頭</option>
+              <option value="零食">零食</option>
+              <option value="保健品">保健品</option>
+              <option value="蚤滴">蚤滴</option>
+              <option value="貓砂">貓砂</option>
+              <option value="醫療">醫療</option>
+              <option value="其他用品">其他用品</option>
+            </select>
+            <select id="filterBuyChannel" style="width:auto; font-size:0.82rem; padding:4px 8px;" onchange="renderPurchaseLogs()">
+              <option value="ALL">全部通路</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="scroll-box">
+          <table>
+            <thead>
+              <tr>
+                <th>日期</th>
+                <th>項目 / 通路</th>
+                <th>對象</th>
+                <th>總金額 / 單價</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="purchaseLogBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>
+          <span>📈 價格追蹤（單個價格）</span>
+          <span class="muted">點選項目看歷次與通路明細</span>
+        </h2>
+        <div class="scroll-box">
+          <table>
+            <thead>
+              <tr>
+                <th>項目名稱</th>
+                <th>最新單價</th>
+                <th>較前次</th>
+                <th>最低 / 最高 / 平均</th>
+              </tr>
+            </thead>
+            <tbody id="priceTrackerBody"></tbody>
+          </table>
+        </div>
+        <div class="detail-box" id="priceDetailBox">
+          <div class="muted">尚無價格追蹤資料；新增費用紀錄後會自動依單個價格統計各次價格與通路。</div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 花費統計 -->
+    <section class="card">
+      <h2>
+        <span>📊 花費統計</span>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <select id="statsGranularity" style="width:auto; font-size:0.85rem; padding:5px 10px;" onchange="onStatsGranularityChange()">
+            <option value="year">每年統計</option>
+            <option value="month">每月統計</option>
+          </select>
+          <select id="statsPeriodSelect" style="width:auto; font-size:0.85rem; padding:5px 10px;" onchange="renderSpendingStats()"></select>
+        </div>
+      </h2>
+
+      <div class="stat-kpi-grid" id="spendingKpiGrid"></div>
+
+      <div class="grid-2" style="gap:16px;">
+        <div class="detail-box" style="margin-top:0; background:#fff;">
+          <h3>各分類支出占比</h3>
+          <div id="categoryShareList"></div>
+        </div>
+        <div class="detail-box" style="margin-top:0; background:#fff;">
+          <h3>各通路支出占比</h3>
+          <div id="channelShareList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 貓咪設定 -->
+    <section class="card">
+      <h2>
+        <span>貓咪設定</span>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <span class="save-hint" id="catSaveStatus">變更會自動儲存並同步雲端</span>
+          <button type="button" class="secondary" style="padding:5px 12px; font-size:0.85rem;" onclick="manualSaveCatSettings()">儲存設定</button>
+        </div>
+      </h2>
+      <div class="cat-edit-grid" id="catEditGrid"></div>
+    </section>
+
+    <!-- 保健品、蚤滴 & 罐頭飼料資料庫管理 -->
+    <div class="grid-2">
+      <section class="card">
+        <h2>新增 / 管理保健品與蚤滴</h2>
+        <div class="row">
+          <div>
+            <label for="careItemKind">類型</label>
+            <select id="careItemKind">
+              <option value="supplement">保健品</option>
+              <option value="flea">蚤滴</option>
+              <option value="other">其他</option>
+            </select>
+          </div>
+          <div>
+            <label for="careItemName">名稱 / 品牌</label>
+            <input type="text" id="careItemName" placeholder="例如：益生菌 / 全能貓" />
+          </div>
+          <div>
+            <label for="careItemDefaultDose">預設用量 / 備註（選填）</label>
+            <input type="text" id="careItemDefaultDose" placeholder="例如：1 顆 / 後頸點滴" />
+          </div>
+        </div>
+        <button type="button" onclick="addCareCatalogItem()" style="margin-bottom:14px;">加入保健品 / 蚤滴 / 其他清單</button>
+
+        <div class="scroll-box" style="max-height:220px;">
+          <table>
+            <thead>
+              <tr>
+                <th>類型</th>
+                <th>名稱</th>
+                <th>預設用量 / 備註</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="careCatalogTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>新增 / 管理飼料與罐頭</h2>
+        <div class="row">
+          <div>
+            <label for="foodBrand">品牌</label>
+            <input type="text" id="foodBrand" placeholder="例如：巔峰 / 皇家" />
+          </div>
+          <div>
+            <label for="foodName">品名</label>
+            <input type="text" id="foodName" placeholder="例如：雞肉主食罐" />
+          </div>
+          <div>
+            <label for="foodType">種類</label>
+            <select id="foodType">
+              <option value="罐頭">罐頭</option>
+              <option value="飼料">飼料</option>
+              <option value="副食/零食">副食/零食</option>
+            </select>
+          </div>
+          <div>
+            <label for="foodKcalPer100g">每 100g 熱量 (kcal)</label>
+            <input type="number" id="foodKcalPer100g" min="1" step="0.1" placeholder="例如：95" />
+          </div>
+        </div>
+        <button type="button" onclick="addFoodItem()" style="margin-bottom:14px;">加入食物資料庫</button>
+
+        <div class="scroll-box" style="max-height:220px;">
+          <table>
+            <thead>
+              <tr>
+                <th>品牌 / 品名</th>
+                <th>種類</th>
+                <th>kcal/100g</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="foodTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    // ===== Supabase 設定區（請填入你的 Project URL 與 Anon / Publishable Key）=====
+    const SUPABASE_URL = "https://urbikmaebzbpuucskcfx.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_2Y_oJV2hF0lxo6R4H-dEmg_n5SZwTyN";
+    const SUPABASE_TABLE = "cat_tracker_store";
+    const ROOM_ID = "default";
+
+    const STORAGE_KEY = "cat_daily_tracker_v16_forest_yellow_light";
+    const LEGACY_KEYS = ["cat_daily_tracker_v15_forest_yellow_light"];
+
+    const defaultData = {
+      cats: [
+        { id: "cat_1", name: "豆豆", birthDate: "", ageYears: "", targetKcal: 200 },
+        { id: "cat_2", name: "丁丁", birthDate: "", ageYears: "", targetKcal: 220 },
+        { id: "cat_3", name: "夢夢", birthDate: "", ageYears: "", targetKcal: 180 },
+        { id: "cat_4", name: "憨憨", birthDate: "", ageYears: "", targetKcal: 240 }
+      ],
+      foods: [
+        { id: "food_1", brand: "範例品牌", name: "乾飼料", type: "飼料", kcalPer100g: 380 },
+        { id: "food_2", brand: "範例品牌", name: "主食罐", type: "罐頭", kcalPer100g: 95 }
+      ],
+      careCatalog: [],
+      feedLogs: [],
+      careLogs: [],
+      purchaseLogs: []
+    };
+
+    let state = normalizeState(loadLocalRawState());
+    let activeCatId = state.cats[0]?.id || "cat_1";
+    let selectedTrackedItem = "";
+    let syncTimer = null;
+
+    function isSupabaseConfigured() {
+      return (
+        SUPABASE_URL &&
+        SUPABASE_ANON_KEY &&
+        !SUPABASE_URL.includes("你的專案代號") &&
+        !SUPABASE_ANON_KEY.includes("你的_ANON_")
+      );
+    }
+
+    function setSyncBadge(mode, text) {
+      const el = document.getElementById("syncStatusBadge");
+      if (!el) return;
+      el.className = `sync-pill ${mode}`;
+      el.textContent = text;
+    }
+
+    function cloneDefault() {
+      return JSON.parse(JSON.stringify(defaultData));
+    }
+
+    function normalizeCareKind(kind) {
+      if (kind === "flea") return "flea";
+      if (kind === "other") return "other";
+      return "supplement";
+    }
+
+    function careKindLabel(kind) {
+      if (kind === "flea") return "蚤滴";
+      if (kind === "other") return "其他";
+      return "保健品";
+    }
+
+    function hasMeaningfulData(parsed) {
+      if (!parsed || typeof parsed !== "object") return false;
+      return (
+        (Array.isArray(parsed.feedLogs) && parsed.feedLogs.length > 0) ||
+        (Array.isArray(parsed.careLogs) && parsed.careLogs.length > 0) ||
+        (Array.isArray(parsed.purchaseLogs) && parsed.purchaseLogs.length > 0) ||
+        (Array.isArray(parsed.careCatalog) && parsed.careCatalog.length > 0) ||
+        (Array.isArray(parsed.foods) && parsed.foods.length > 2)
+      );
+    }
+
+    function normalizeState(parsed) {
+      if (!parsed || typeof parsed !== "object") return cloneDefault();
+      const cats = Array.isArray(parsed.cats) && parsed.cats.length
+        ? parsed.cats.map(c => ({
+            id: c.id,
+            name: c.name || "貓咪",
+            birthDate: c.birthDate || "",
+            ageYears: c.ageYears !== undefined && c.ageYears !== null ? c.ageYears : "",
+            targetKcal: Number(c.targetKcal) || 200
+          }))
+        : cloneDefault().cats;
+
+      const foods = Array.isArray(parsed.foods)
+        ? parsed.foods.map(f => ({
+            id: f.id,
+            brand: f.brand || "",
+            name: f.name || "",
+            type: f.type || "罐頭",
+            kcalPer100g: Number(f.kcalPer100g) || 0
+          }))
+        : cloneDefault().foods;
+
+      const careCatalog = Array.isArray(parsed.careCatalog)
+        ? parsed.careCatalog.map(item => ({
+            id: item.id || ("cc_" + Math.random().toString(36).slice(2, 8)),
+            kind: normalizeCareKind(item.kind),
+            name: String(item.name || "").trim(),
+            defaultDose: String(item.defaultDose || "").trim()
+          })).filter(item => item.name)
+        : [];
+
+      const purchaseLogs = Array.isArray(parsed.purchaseLogs)
+        ? parsed.purchaseLogs.map(p => {
+            const totalPrice = p.totalPrice !== undefined
+              ? Number(p.totalPrice) || 0
+              : Number(p.price) || 0;
+            const rawQtyNum = Number(p.qtyNum);
+            const parsedQtyStrNum = parseFloat(String(p.qty || "").replace(/[^0-9.]/g, ""));
+            const qtyNum = rawQtyNum > 0
+              ? rawQtyNum
+              : (!Number.isNaN(parsedQtyStrNum) && parsedQtyStrNum > 0 ? parsedQtyStrNum : 1);
+            const unitPrice = p.unitPrice !== undefined && Number(p.unitPrice) > 0
+              ? Number(p.unitPrice)
+              : (qtyNum > 0 ? totalPrice / qtyNum : totalPrice);
+            const qtyLabel = p.qty !== undefined && String(p.qty).trim() !== ""
+              ? String(p.qty).trim()
+              : `${qtyNum}`;
+            return {
+              ...p,
+              totalPrice,
+              qtyNum,
+              qty: qtyLabel,
+              unitPrice
+            };
+          })
+        : [];
+
+      return {
+        cats,
+        foods,
+        careCatalog,
+        feedLogs: Array.isArray(parsed.feedLogs) ? parsed.feedLogs : [],
+        careLogs: Array.isArray(parsed.careLogs) ? parsed.careLogs : [],
+        purchaseLogs
+      };
+    }
+
+    function loadLocalRawState() {
+      try {
+        let raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          for (const k of LEGACY_KEYS) {
+            const oldRaw = localStorage.getItem(k);
+            if (oldRaw) {
+              raw = oldRaw;
+              break;
+            }
+          }
+        }
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function writeLocalCache(nextState) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
+    }
+
+    async function fetchCloudPayload() {
+      const url = `${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?room_id=eq.${encodeURIComponent(ROOM_ID)}&select=payload`;
+      const res = await fetch(url, {
+        headers: {
+          apikey: SUPABASE_ANON_KEY,
+          Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+          "Cache-Control": "no-cache"
+        }
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const rows = await res.json();
+      return rows.length ? rows[0].payload : null;
+    }
+
+    async function patchCloudPayload(nextState) {
+      const url = `${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?room_id=eq.${encodeURIComponent(ROOM_ID)}`;
+      const res = await fetch(url, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: SUPABASE_ANON_KEY,
+          Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+          Prefer: "return=minimal"
+        },
+        body: JSON.stringify({
+          payload: nextState,
+          updated_at: new Date().toISOString()
+        })
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    }
+
+    function mergeListById(baseArr = [], incomingArr = []) {
+      const map = new Map();
+      for (const item of incomingArr) {
+        if (item && item.id) map.set(item.id, item);
+      }
+      for (const item of baseArr) {
+        if (item && item.id && !map.has(item.id)) map.set(item.id, item);
+      }
+      return Array.from(map.values());
+    }
+
+    async function syncWithCloud(forcePushIfEmpty = false) {
+      if (!isSupabaseConfigured()) {
+        setSyncBadge("error", "未設定 Supabase（僅本機）");
+        return;
+      }
+      setSyncBadge("syncing", "雲端同步中...");
+      try {
+        const cloudRaw = await fetchCloudPayload();
+        const cloudHasData = hasMeaningfulData(cloudRaw);
+        const localHasData = hasMeaningfulData(state);
+
+        if (!cloudHasData && localHasData && forcePushIfEmpty) {
+          await patchCloudPayload(state);
+          writeLocalCache(state);
+          setSyncBadge("synced", "雲端已同步");
+          return;
+        }
+
+        if (cloudRaw && typeof cloudRaw === "object" && Object.keys(cloudRaw).length > 0) {
+          const cloudNorm = normalizeState(cloudRaw);
+          state = {
+            cats: cloudNorm.cats,
+            foods: mergeListById(state.foods, cloudNorm.foods),
+            careCatalog: mergeListById(state.careCatalog, cloudNorm.careCatalog),
+            feedLogs: mergeListById(state.feedLogs, cloudNorm.feedLogs),
+            careLogs: mergeListById(state.careLogs, cloudNorm.careLogs),
+            purchaseLogs: mergeListById(state.purchaseLogs, cloudNorm.purchaseLogs)
+          };
+          writeLocalCache(state);
+          renderAll();
+        } else if (forcePushIfEmpty) {
+          await patchCloudPayload(state);
+          writeLocalCache(state);
+        }
+        setSyncBadge("synced", "雲端已同步");
+      } catch (err) {
+        console.error("Supabase sync error:", err);
+        setSyncBadge("error", "雲端連線失敗（已存本機）");
+      }
+    }
+
+    function scheduleCloudPush() {
+      if (!isSupabaseConfigured()) {
+        setSyncBadge("error", "未設定 Supabase（僅本機）");
+        return;
+      }
+      setSyncBadge("syncing", "儲存至雲端...");
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(async () => {
+        try {
+          const latestCloudRaw = await fetchCloudPayload();
+          if (latestCloudRaw && typeof latestCloudRaw === "object" && hasMeaningfulData(latestCloudRaw)) {
+            const cloudNorm = normalizeState(latestCloudRaw);
+            state.feedLogs = mergeListById(state.feedLogs, cloudNorm.feedLogs);
+            state.careLogs = mergeListById(state.careLogs, cloudNorm.careLogs);
+            state.purchaseLogs = mergeListById(state.purchaseLogs, cloudNorm.purchaseLogs);
+            state.foods = mergeListById(state.foods, cloudNorm.foods);
+            state.careCatalog = mergeListById(state.careCatalog, cloudNorm.careCatalog);
+          }
+          await patchCloudPayload(state);
+          writeLocalCache(state);
+          setSyncBadge("synced", "雲端已同步");
+        } catch (err) {
+          console.error("Supabase push error:", err);
+          setSyncBadge("error", "雲端同步失敗（已存本機）");
+        }
+      }, 250);
+    }
+
+    async function manualCloudSync() {
+      await syncWithCloud(true);
+    }
+
+    function saveState() {
+      writeLocalCache(state);
+      scheduleCloudPush();
+    }
+
+    function todayStr() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatFoodDisplay(f) {
+      return f.brand ? `${f.brand} · ${f.name}` : f.name;
+    }
+
+    function formatCatAge(cat, refDateStr) {
+      if (cat.birthDate) {
+        const b = new Date(cat.birthDate + "T00:00:00");
+        const r = new Date((refDateStr || todayStr()) + "T00:00:00");
+        if (!Number.isNaN(b.getTime()) && !Number.isNaN(r.getTime()) && r >= b) {
+          let years = r.getFullYear() - b.getFullYear();
+          let months = r.getMonth() - b.getMonth();
+          if (r.getDate() < b.getDate()) months -= 1;
+          if (months < 0) {
+            years -= 1;
+            months += 12;
+          }
+          if (years <= 0) return `${Math.max(0, months)} 個月`;
+          if (months <= 0) return `${years} 歲`;
+          return `${years} 歲 ${months} 個月`;
+        }
+      }
+      if (cat.ageYears !== "" && cat.ageYears !== null && cat.ageYears !== undefined && Number(cat.ageYears) >= 0) {
+        return `${Number(cat.ageYears)} 歲`;
+      }
+      return "未填年齡";
+    }
+
+    function formatCurrency(val) {
+      const n = Number(val) || 0;
+      return Number.isInteger(n) ? `${n.toLocaleString()} 元` : `${n.toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 2 })} 元`;
+    }
+
+    function toYearKey(dateStr) {
+      if (!dateStr || dateStr.length < 4) return "";
+      return dateStr.slice(0, 4);
+    }
+
+    function toMonthKey(dateStr) {
+      if (!dateStr || dateStr.length < 7) return "";
+      return dateStr.slice(0, 7);
+    }
+
+    function daysBetween(fromDateStr, toDateStr) {
+      if (!fromDateStr) return null;
+      const a = new Date(fromDateStr + "T00:00:00");
+      const b = new Date(toDateStr + "T00:00:00");
+      return Math.round((b - a) / 86400000);
+    }
+
+    function getSelectedDate() {
+      return document.getElementById("viewDate").value || todayStr();
+    }
+
+    function getCatConsumedOnDate(catId, dateStr) {
+      return state.feedLogs
+        .filter(l => l.catId === catId && l.date === dateStr)
+        .reduce((sum, l) => sum + Number(l.kcal || 0), 0);
+    }
+
+    function getLatestCare(catId, type) {
+      const list = state.careLogs
+        .filter(l => l.catId === catId && l.type === type)
+        .sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.createdAt || 0) - (a.createdAt || 0));
+      return list[0] || null;
+    }
+
+    function ensureActiveCat() {
+      if (!state.cats.some(c => c.id === activeCatId)) {
+        activeCatId = state.cats[0]?.id || "";
+      }
+    }
+
+    function syncCatDropdowns() {
+      ensureActiveCat();
+      const feedCatSel = document.getElementById("feedCat");
+      const careCatSel = document.getElementById("careCat");
+      const buyCatSel = document.getElementById("buyCat");
+      const filterFeedCat = document.getElementById("filterFeedCat");
+      const filterCareCat = document.getElementById("filterCareCat");
+
+      const prevFeedCat = feedCatSel.value || activeCatId;
+      const prevCareCat = careCatSel.value || activeCatId;
+      const prevBuyCat = buyCatSel.value || "ALL_CATS";
+      const prevFilterFeed = filterFeedCat.value || "ALL";
+      const prevFilterCare = filterCareCat.value || "ALL";
+
+      const catOptionsHtml = state.cats
+        .map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`)
+        .join("");
+
+      feedCatSel.innerHTML = catOptionsHtml;
+      careCatSel.innerHTML = catOptionsHtml;
+
+      buyCatSel.innerHTML =
+        `<option value="ALL_CATS">四貓共用 / 皆可</option>` +
+        catOptionsHtml;
+
+      filterFeedCat.innerHTML = `<option value="ALL">全部貓咪</option>` + catOptionsHtml;
+      filterCareCat.innerHTML = `<option value="ALL">全部貓咪</option>` + catOptionsHtml;
+
+      feedCatSel.value = state.cats.some(c => c.id === prevFeedCat) ? prevFeedCat : activeCatId;
+      careCatSel.value = state.cats.some(c => c.id === prevCareCat) ? prevCareCat : activeCatId;
+      buyCatSel.value = (prevBuyCat === "ALL_CATS" || state.cats.some(c => c.id === prevBuyCat)) ? prevBuyCat : "ALL_CATS";
+      filterFeedCat.value = (prevFilterFeed === "ALL" || state.cats.some(c => c.id === prevFilterFeed)) ? prevFilterFeed : "ALL";
+      filterCareCat.value = (prevFilterCare === "ALL" || state.cats.some(c => c.id === prevFilterCare)) ? prevFilterCare : "ALL";
+    }
+
+    function selectCatEverywhere(catId) {
+      activeCatId = catId;
+      document.getElementById("feedCat").value = catId;
+      document.getElementById("careCat").value = catId;
+      renderCatSummary();
+      updateCalc();
+    }
+
+    function onFeedCatChange() {
+      activeCatId = document.getElementById("feedCat").value;
+      renderCatSummary();
+      updateCalc();
+    }
+
+    function onCareCatChange() {
+      activeCatId = document.getElementById("careCat").value;
+      renderCatSummary();
+    }
+
+    function getBrands() {
+      const set = new Set();
+      state.foods.forEach(f => set.add(f.brand || "未分類品牌"));
+      return Array.from(set);
+    }
+
+    function populateFoodSelectors(preferredBrand, preferredFoodId) {
+      const brandSel = document.getElementById("feedBrand");
+      const foodSel = document.getElementById("feedFood");
+      const brands = getBrands();
+
+      if (!brands.length) {
+        brandSel.innerHTML = `<option value="">尚無品牌</option>`;
+        foodSel.innerHTML = `<option value="">請先新增食物</option>`;
+        updateCalc();
+        return;
+      }
+
+      const currentBrand = preferredBrand && brands.includes(preferredBrand)
+        ? preferredBrand
+        : (brands.includes(brandSel.value) ? brandSel.value : brands[0]);
+
+      brandSel.innerHTML = brands.map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join("");
+      brandSel.value = currentBrand;
+
+      const matchingFoods = state.foods.filter(f => (f.brand || "未分類品牌") === currentBrand);
+      foodSel.innerHTML = matchingFoods
+        .map(f => `<option value="${f.id}">${escapeHtml(f.name)} (${f.type} · ${f.kcalPer100g}kcal/100g)</option>`)
+        .join("");
+
+      if (preferredFoodId && matchingFoods.some(f => f.id === preferredFoodId)) {
+        foodSel.value = preferredFoodId;
+      }
+      updateCalc();
+    }
+
+    function onFeedBrandChange() {
+      populateFoodSelectors(document.getElementById("feedBrand").value);
+    }
+
+    function getSelectedFood() {
+      const id = document.getElementById("feedFood").value;
+      return state.foods.find(f => f.id === id) || null;
+    }
+
+    function onModeChange() {
+      const mode = document.getElementById("calcMode").value;
+      document.getElementById("inputGramsWrap").style.display = mode === "byGrams" ? "" : "none";
+      document.getElementById("inputKcalWrap").style.display = mode === "byKcal" ? "" : "none";
+      updateCalc();
+    }
+
+    function computeFeedingValues() {
+      const catId = document.getElementById("feedCat").value;
+      const cat = state.cats.find(c => c.id === catId);
+      const food = getSelectedFood();
+      const refDate = getSelectedDate();
+      const target = Number(cat?.targetKcal || 0);
+      const consumed = getCatConsumedOnDate(catId, refDate);
+      const remaining = Math.max(0, target - consumed);
+
+      if (!food || Number(food.kcalPer100g) <= 0) {
+        return { grams: 0, kcal: 0, remaining, food, cat };
+      }
+
+      const rate = Number(food.kcalPer100g) / 100;
+      const mode = document.getElementById("calcMode").value;
+      let grams = 0;
+      let kcal = 0;
+
+      if (mode === "byGrams") {
+        grams = Math.max(0, Number(document.getElementById("inputGrams").value) || 0);
+        kcal = grams * rate;
+      } else if (mode === "byKcal") {
+        kcal = Math.max(0, Number(document.getElementById("inputKcal").value) || 0);
+        grams = kcal / rate;
+      } else {
+        kcal = remaining;
+        grams = kcal / rate;
+      }
+
+      return { grams, kcal, remaining, food, cat };
+    }
+
+    function updateCalc() {
+      const { grams, kcal, remaining, food, cat } = computeFeedingValues();
+      const resEl = document.getElementById("calcResultText");
+      const subEl = document.getElementById("calcSubText");
+
+      if (!food) {
+        resEl.textContent = "請先選擇食物";
+        subEl.textContent = "";
+        return;
+      }
+
+      resEl.textContent = `${grams.toFixed(1)} g → ${kcal.toFixed(1)} kcal`;
+      subEl.textContent = `${cat ? cat.name : ""}當日剩餘目標 ${remaining.toFixed(0)} kcal · ${formatFoodDisplay(food)} (${food.kcalPer100g} kcal/100g)`;
+    }
+
+    function addFeedingLog() {
+      const { grams, kcal, food, cat } = computeFeedingValues();
+      if (!cat || !food) return alert("請先選擇貓咪與食物");
+      if (grams <= 0 && kcal <= 0) return alert("餵食量需大於 0");
+
+      state.feedLogs.unshift({
+        id: "feed_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        date: getSelectedDate(),
+        time: new Date().toTimeString().slice(0, 5),
+        catId: cat.id,
+        catName: cat.name,
+        foodId: food.id,
+        foodName: formatFoodDisplay(food),
+        grams: Number(grams.toFixed(1)),
+        kcal: Number(kcal.toFixed(1)),
+        note: document.getElementById("feedNote").value.trim()
+      });
+
+      document.getElementById("feedNote").value = "";
+      saveState();
+      renderAll();
+    }
+
+    function deleteFeedLog(id) {
+      state.feedLogs = state.feedLogs.filter(l => l.id !== id);
+      saveState();
+      renderAll();
+    }
+
+    function switchCareTab(tab) {
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.care === tab);
+      });
+      ["weight", "supplement", "flea", "nails", "symptom"].forEach(key => {
+        document.getElementById("careForm-" + key).style.display = key === tab ? "" : "none";
+      });
+    }
+
+    function onSymptomTypeChange() {
+      const val = document.getElementById("symptomType").value;
+      document.getElementById("symptomOtherWrap").style.display = val === "其他" ? "" : "none";
+    }
+
+    function refreshCareCatalogSelectors() {
+      const suppSel = document.getElementById("suppSelect");
+      const fleaSel = document.getElementById("fleaSelect");
+
+      const supps = state.careCatalog.filter(i => i.kind === "supplement");
+      const fleas = state.careCatalog.filter(i => i.kind === "flea");
+      const others = state.careCatalog.filter(i => i.kind === "other");
+
+      const suppCombined = [...supps, ...others];
+      suppSel.innerHTML =
+        `<option value="">-- 選擇保健品 / 其他或自行輸入 --</option>` +
+        suppCombined.map(i =>
+          `<option value="${i.id}" data-dose="${escapeHtml(i.defaultDose)}">${escapeHtml(i.name)}${i.kind === "other" ? " [其他]" : ""}${i.defaultDose ? ` (${escapeHtml(i.defaultDose)})` : ""}</option>`
+        ).join("");
+
+      const fleaCombined = [...fleas, ...others];
+      fleaSel.innerHTML =
+        `<option value="">-- 選擇蚤滴 / 其他或自行輸入 --</option>` +
+        fleaCombined.map(i =>
+          `<option value="${i.id}" data-dose="${escapeHtml(i.defaultDose)}">${escapeHtml(i.name)}${i.kind === "other" ? " [其他]" : ""}${i.defaultDose ? ` (${escapeHtml(i.defaultDose)})` : ""}</option>`
+        ).join("");
+    }
+
+    function onSuppSelectChange() {
+      const sel = document.getElementById("suppSelect");
+      const opt = sel.options[sel.selectedIndex];
+      if (opt && opt.dataset.dose && !document.getElementById("suppDose").value.trim()) {
+        document.getElementById("suppDose").value = opt.dataset.dose;
+      }
+    }
+
+    function onFleaSelectChange() {
+      const sel = document.getElementById("fleaSelect");
+      const opt = sel.options[sel.selectedIndex];
+      if (opt && opt.dataset.dose && !document.getElementById("fleaNote").value.trim()) {
+        document.getElementById("fleaNote").value = opt.dataset.dose;
+      }
+    }
+
+    function addCareLog(type) {
+      const catId = document.getElementById("careCat").value;
+      const cat = state.cats.find(c => c.id === catId);
+      const date = document.getElementById("careDate").value || getSelectedDate();
+      if (!cat) return;
+
+      let summary = "";
+      let isSymptom = false;
+
+      if (type === "weight") {
+        const kg = Number(document.getElementById("weightKg").value);
+        const note = document.getElementById("weightNote").value.trim();
+        if (!kg || kg <= 0) return alert("請輸入有效體重 (kg)");
+        summary = `${kg.toFixed(2)} kg` + (note ? ` · ${note}` : "");
+        document.getElementById("weightKg").value = "";
+        document.getElementById("weightNote").value = "";
+      } else if (type === "supplement") {
+        const sel = document.getElementById("suppSelect");
+        const item = state.careCatalog.find(i => i.id === sel.value);
+        const dose = document.getElementById("suppDose").value.trim();
+        const name = item ? item.name : "保健品";
+        if (!item && !dose) return alert("請選擇保健品或填寫用量");
+        summary = name + (dose ? ` · ${dose}` : "");
+        document.getElementById("suppDose").value = "";
+      } else if (type === "flea") {
+        const sel = document.getElementById("fleaSelect");
+        const item = state.careCatalog.find(i => i.id === sel.value);
+        const note = document.getElementById("fleaNote").value.trim();
+        const name = item ? item.name : "蚤滴";
+        if (!item && !note) return alert("請選擇蚤滴或填寫備註");
+        summary = name + (note ? ` · ${note}` : "");
+        document.getElementById("fleaNote").value = "";
+      } else if (type === "nails") {
+        const detail = document.getElementById("nailsDetail").value.trim();
+        summary = detail || "已完成指甲修剪";
+        document.getElementById("nailsDetail").value = "";
+      } else if (type === "symptom") {
+        isSymptom = true;
+        const symRaw = document.getElementById("symptomType").value;
+        const otherName = document.getElementById("symptomOtherName").value.trim();
+        if (symRaw === "其他" && !otherName) {
+          return alert("選擇「其他」時請填寫症狀名稱");
+        }
+        const symLabel = symRaw === "其他" ? `其他：${otherName}` : symRaw;
+        const sev = document.getElementById("symptomSeverity").value;
+        const note = document.getElementById("symptomNote").value.trim();
+        summary = symLabel + (sev ? ` (${sev})` : "") + (note ? ` · ${note}` : "");
+        document.getElementById("symptomOtherName").value = "";
+        document.getElementById("symptomNote").value = "";
+        document.getElementById("symptomSeverity").value = "";
+      }
+
+      state.careLogs.unshift({
+        id: "care_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        date,
+        catId: cat.id,
+        catName: cat.name,
+        type,
+        isSymptom,
+        summary,
+        createdAt: Date.now()
+      });
+
+      saveState();
+      renderAll();
+    }
+
+    function deleteCareLog(id) {
+      state.careLogs = state.careLogs.filter(l => l.id !== id);
+      saveState();
+      renderAll();
+    }
+
+    function applyBuyChannel() {
+      const v = document.getElementById("buyChannelSelect").value;
+      if (v) document.getElementById("buyChannel").value = v;
+    }
+
+    function updateUnitPricePreview() {
+      const total = Number(document.getElementById("buyTotalPrice").value) || 0;
+      const qty = Number(document.getElementById("buyQty").value) || 0;
+      const el = document.getElementById("buyUnitPreview");
+      if (qty > 0) {
+        el.textContent = `單個價格：${formatCurrency(total / qty)}（總金額 ${formatCurrency(total)} ÷ ${qty}）`;
+      } else {
+        el.textContent = `單個價格：${formatCurrency(total)}`;
+      }
+    }
+
+    function addPurchaseLog() {
+      const itemName = document.getElementById("buyItemName").value.trim();
+      const category = document.getElementById("buyCategory").value;
+      const channel = document.getElementById("buyChannel").value.trim() || "未註明通路";
+      const date = document.getElementById("buyDate").value || getSelectedDate();
+      const totalPrice = Number(document.getElementById("buyTotalPrice").value);
+      const qtyNum = Number(document.getElementById("buyQty").value);
+      const targetId = document.getElementById("buyCat").value;
+      const note = document.getElementById("buyNote").value.trim();
+
+      if (!itemName) return alert("請輸入物品 / 醫療項目名稱");
+      if (Number.isNaN(totalPrice) || totalPrice < 0) return alert("請輸入有效總金額");
+      if (!qtyNum || qtyNum <= 0) return alert("請輸入大於 0 的數量");
+
+      const unitPrice = totalPrice / qtyNum;
+      const catObj = state.cats.find(c => c.id === targetId);
+      const targetLabel = catObj ? catObj.name : "四貓共用";
+
+      state.purchaseLogs.unshift({
+        id: "buy_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        date,
+        itemName,
+        category,
+        channel,
+        totalPrice,
+        qtyNum,
+        qty: `${qtyNum}`,
+        unitPrice,
+        targetId,
+        targetLabel,
+        note,
+        createdAt: Date.now()
+      });
+
+      selectedTrackedItem = itemName;
+      document.getElementById("buyItemName").value = "";
+      document.getElementById("buyTotalPrice").value = "";
+      document.getElementById("buyQty").value = "1";
+      document.getElementById("buyNote").value = "";
+      updateUnitPricePreview();
+
+      saveState();
+      renderAll();
+    }
+
+    function deletePurchaseLog(id) {
+      state.purchaseLogs = state.purchaseLogs.filter(p => p.id !== id);
+      saveState();
+      renderAll();
+    }
+
+    function getPurchaseTotal(p) {
+      return p.totalPrice !== undefined ? Number(p.totalPrice) || 0 : Number(p.price) || 0;
+    }
+
+    function getPurchaseUnitPrice(p) {
+      if (p.unitPrice !== undefined && Number(p.unitPrice) > 0) return Number(p.unitPrice);
+      const total = getPurchaseTotal(p);
+      const qty = Number(p.qtyNum) > 0 ? Number(p.qtyNum) : 1;
+      return total / qty;
+    }
+
+    function syncPurchaseChannelFilter() {
+      const sel = document.getElementById("filterBuyChannel");
+      const prev = sel.value || "ALL";
+      const channels = Array.from(new Set(state.purchaseLogs.map(p => p.channel).filter(Boolean)));
+      sel.innerHTML = `<option value="ALL">全部通路</option>` +
+        channels.map(ch => `<option value="${escapeHtml(ch)}">${escapeHtml(ch)}</option>`).join("");
+      sel.value = channels.includes(prev) ? prev : "ALL";
+    }
+
+    function renderPurchaseLogs() {
+      syncPurchaseChannelFilter();
+      const catFilter = document.getElementById("filterBuyCat").value;
+      const chFilter = document.getElementById("filterBuyChannel").value;
+      const tbody = document.getElementById("purchaseLogBody");
+
+      const filtered = state.purchaseLogs
+        .filter(p => (catFilter === "ALL" || p.category === catFilter) && (chFilter === "ALL" || p.channel === chFilter))
+        .sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.createdAt || 0) - (a.createdAt || 0));
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="muted">尚無符合的費用紀錄</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(p => {
+        const total = getPurchaseTotal(p);
+        const unit = getPurchaseUnitPrice(p);
+        const qtyVal = Number(p.qtyNum) > 0 ? Number(p.qtyNum) : 1;
+        return `
+          <tr>
+            <td>${escapeHtml(p.date || "")}</td>
+            <td>
+              <div><strong>${escapeHtml(p.itemName)}</strong> <span class="badge badge-shop">${escapeHtml(p.category)}</span></div>
+              <div class="muted">通路：${escapeHtml(p.channel || "-")} · 數量：${qtyVal}${p.note ? ` · ${escapeHtml(p.note)}` : ""}</div>
+            </td>
+            <td>${escapeHtml(p.targetLabel || "四貓共用")}</td>
+            <td>
+              <div><strong>${formatCurrency(total)}</strong></div>
+              <div class="muted">單價 ${formatCurrency(unit)}</div>
+            </td>
+            <td><button type="button" class="danger" onclick="deletePurchaseLog('${p.id}')">刪除</button></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function buildPriceSeriesMap() {
+      const map = new Map();
+      const sorted = [...state.purchaseLogs].sort((a, b) => (a.date || "").localeCompare(b.date || "") || (a.createdAt || 0) - (b.createdAt || 0));
+      for (const p of sorted) {
+        const key = (p.itemName || "").trim();
+        if (!key) continue;
+        if (!map.has(key)) map.set(key, []);
+        map.get(key).push({
+          ...p,
+          unitPrice: getPurchaseUnitPrice(p),
+          totalPrice: getPurchaseTotal(p)
+        });
+      }
+      return map;
+    }
+
+    function renderPriceTracker() {
+      const tbody = document.getElementById("priceTrackerBody");
+      const detailBox = document.getElementById("priceDetailBox");
+      const map = buildPriceSeriesMap();
+
+      if (!map.size) {
+        tbody.innerHTML = `<tr><td colspan="4" class="muted">尚無追蹤項目</td></tr>`;
+        detailBox.innerHTML = `<div class="muted">尚無價格追蹤資料；新增費用紀錄後會自動依單個價格統計各次價格與通路。</div>`;
+        return;
+      }
+
+      const items = Array.from(map.keys());
+      if (!selectedTrackedItem || !map.has(selectedTrackedItem)) {
+        selectedTrackedItem = items[0];
+      }
+
+      tbody.innerHTML = items.map(name => {
+        const list = map.get(name);
+        const latest = list[list.length - 1].unitPrice;
+        const prev = list.length >= 2 ? list[list.length - 2].unitPrice : null;
+        const prices = list.map(x => x.unitPrice);
+        const minP = Math.min(...prices);
+        const maxP = Math.max(...prices);
+        const avgP = prices.reduce((a, b) => a + b, 0) / prices.length;
+
+        let diffHtml = `<span class="price-same">—</span>`;
+        if (prev !== null) {
+          const diff = latest - prev;
+          if (diff > 0) diffHtml = `<span class="price-up">▲ +${formatCurrency(diff)}</span>`;
+          else if (diff < 0) diffHtml = `<span class="price-down">▼ ${formatCurrency(diff)}</span>`;
+          else diffHtml = `<span class="price-same">持平</span>`;
+        }
+
+        const isSel = name === selectedTrackedItem;
+        return `
+          <tr class="track-row ${isSel ? "selected" : ""}" onclick="selectTrackedItem('${escapeJsSingle(name)}')">
+            <td><strong>${escapeHtml(name)}</strong> <span class="muted">(${list.length}次)</span></td>
+            <td><strong>${formatCurrency(latest)}</strong></td>
+            <td>${diffHtml}</td>
+            <td class="muted">${formatCurrency(minP)} / ${formatCurrency(maxP)} / ${formatCurrency(avgP)}</td>
+          </tr>
+        `;
+      }).join("");
+
+      const activeList = map.get(selectedTrackedItem) || [];
+      const revList = [...activeList].reverse();
+      detailBox.innerHTML = `
+        <div style="margin-bottom:8px;"><strong>「${escapeHtml(selectedTrackedItem)}」歷次單個價格與通路明細</strong></div>
+        ${revList.map(r => {
+          const qtyVal = Number(r.qtyNum) > 0 ? Number(r.qtyNum) : 1;
+          return `
+            <div style="padding:6px 0; border-top:1px dashed var(--border); display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+              <div>
+                <strong>${escapeHtml(r.date || "")}</strong> · 通路：<strong>${escapeHtml(r.channel || "-")}</strong> · 數量：${qtyVal}（總額 ${formatCurrency(r.totalPrice)}）
+                ${r.note ? `<span class="muted">（${escapeHtml(r.note)}）</span>` : ""}
+              </div>
+              <div><strong>單價 ${formatCurrency(r.unitPrice)}</strong></div>
+            </div>
+          `;
+        }).join("")}
+      `;
+    }
+
+    function selectTrackedItem(name) {
+      selectedTrackedItem = name;
+      renderPriceTracker();
+    }
+
+    function getAvailablePeriods(granularity) {
+      const set = new Set();
+      state.purchaseLogs.forEach(p => {
+        const key = granularity === "year" ? toYearKey(p.date) : toMonthKey(p.date);
+        if (key) set.add(key);
+      });
+      const currentKey = granularity === "year"
+        ? toYearKey(getSelectedDate())
+        : toMonthKey(getSelectedDate());
+      if (currentKey) set.add(currentKey);
+      return Array.from(set).sort().reverse();
+    }
+
+    function onStatsGranularityChange() {
+      const gran = document.getElementById("statsGranularity").value;
+      const sel = document.getElementById("statsPeriodSelect");
+      const periods = getAvailablePeriods(gran);
+      sel.innerHTML = periods.map(p => `<option value="${p}">${p}</option>`).join("");
+      const defaultKey = gran === "year" ? toYearKey(getSelectedDate()) : toMonthKey(getSelectedDate());
+      if (periods.includes(defaultKey)) sel.value = defaultKey;
+      renderSpendingStats();
+    }
+
+    function renderSpendingStats() {
+      const gran = document.getElementById("statsGranularity").value;
+      const sel = document.getElementById("statsPeriodSelect");
+      const periods = getAvailablePeriods(gran);
+      const prevVal = sel.value;
+      sel.innerHTML = periods.map(p => `<option value="${p}">${p}</option>`).join("");
+      if (periods.includes(prevVal)) {
+        sel.value = prevVal;
+      } else {
+        const defaultKey = gran === "year" ? toYearKey(getSelectedDate()) : toMonthKey(getSelectedDate());
+        if (periods.includes(defaultKey)) sel.value = defaultKey;
+      }
+      const chosenPeriod = sel.value;
+
+      const filtered = state.purchaseLogs.filter(p => {
+        const k = gran === "year" ? toYearKey(p.date) : toMonthKey(p.date);
+        return k === chosenPeriod;
+      });
+
+      const totalSpend = filtered.reduce((sum, p) => sum + getPurchaseTotal(p), 0);
+      const txCount = filtered.length;
+      const avgTx = txCount > 0 ? Math.round(totalSpend / txCount) : 0;
+
+      const catTotals = new Map();
+      const chTotals = new Map();
+      for (const p of filtered) {
+        const amt = getPurchaseTotal(p);
+        const cName = p.category || "其他用品";
+        const chName = p.channel || "未註明通路";
+        catTotals.set(cName, (catTotals.get(cName) || 0) + amt);
+        chTotals.set(chName, (chTotals.get(chName) || 0) + amt);
+      }
+
+      const topCatEntry = Array.from(catTotals.entries()).sort((a, b) => b[1] - a[1])[0];
+      const topCatText = topCatEntry ? `${topCatEntry[0]} (${formatCurrency(topCatEntry[1])})` : "—";
+
+      document.getElementById("spendingKpiGrid").innerHTML = `
+        <div class="kpi-card">
+          <div class="muted">${chosenPeriod || "選定區間"} 總花費</div>
+          <div class="kpi-val">${formatCurrency(totalSpend)}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="muted">消費筆數</div>
+          <div class="kpi-val">${txCount} 筆</div>
+        </div>
+        <div class="kpi-card">
+          <div class="muted">平均每筆金額</div>
+          <div class="kpi-val">${formatCurrency(avgTx)}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="muted">最高支出分類</div>
+          <div class="kpi-val" style="font-size:1rem;">${escapeHtml(topCatText)}</div>
+        </div>
+      `;
+
+      renderShareBars("categoryShareList", catTotals, totalSpend, "share");
+      renderShareBars("channelShareList", chTotals, totalSpend, "shop");
+    }
+
+    function renderShareBars(containerId, map, total, fillClass) {
+      const el = document.getElementById(containerId);
+      if (!total || !map.size) {
+        el.innerHTML = `<div class="muted">此區間尚無花費紀錄</div>`;
+        return;
+      }
+      const sorted = Array.from(map.entries()).sort((a, b) => b[1] - a[1]);
+      el.innerHTML = sorted.map(([label, amt]) => {
+        const pct = ((amt / total) * 100).toFixed(1);
+        return `
+          <div class="share-item">
+            <div class="share-head">
+              <span><strong>${escapeHtml(label)}</strong></span>
+              <span>${formatCurrency(amt)}（${pct}%）</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill ${fillClass}" style="width:${Math.min(100, Number(pct))}%;"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderCatSummary() {
+      ensureActiveCat();
+      const grid = document.getElementById("catSummaryGrid");
+      const refDate = getSelectedDate();
+      document.getElementById("summaryDateLabel").textContent = `基準日期：${refDate}`;
+
+      grid.innerHTML = state.cats.map(cat => {
+        const consumed = getCatConsumedOnDate(cat.id, refDate);
+        const target = Number(cat.targetKcal) || 200;
+        const pct = target > 0 ? (consumed / target) * 100 : 0;
+        const fillClass = pct > 100 ? "over" : pct >= 85 ? "warn" : "";
+        const ageText = formatCatAge(cat, refDate);
+
+        const latestWeight = getLatestCare(cat.id, "weight");
+        const latestSupp = getLatestCare(cat.id, "supplement");
+        const latestFlea = getLatestCare(cat.id, "flea");
+        const latestNails = getLatestCare(cat.id, "nails");
+        const latestSym = getLatestCare(cat.id, "symptom");
+
+        const weightText = latestWeight ? `${latestWeight.summary} (${latestWeight.date})` : "尚未記錄";
+        const suppText = latestSupp ? `${latestSupp.summary} (${latestSupp.date})` : "尚未記錄";
+        const fleaDays = latestFlea ? daysBetween(latestFlea.date, refDate) : null;
+        const fleaText = latestFlea
+          ? `${latestFlea.date}${fleaDays !== null ? ` (${fleaDays >= 0 ? `${fleaDays}天前` : `${Math.abs(fleaDays)}天後`})` : ""}`
+          : "尚未記錄";
+        const nailsDays = latestNails ? daysBetween(latestNails.date, refDate) : null;
+        const nailsText = latestNails
+          ? `${latestNails.date}${nailsDays !== null ? ` (${nailsDays >= 0 ? `${nailsDays}天前` : `${Math.abs(nailsDays)}天後`})` : ""}`
+          : "尚未記錄";
+        const symText = latestSym ? `${latestSym.summary} (${latestSym.date})` : "無異常紀錄";
+
+        return `
+          <div class="cat-box ${cat.id === activeCatId ? "active" : ""}" onclick="selectCatEverywhere('${cat.id}')">
+            <div class="cat-top">
+              <span class="cat-name">${escapeHtml(cat.name)}</span>
+              <span class="cat-age-tag">${escapeHtml(ageText)}</span>
+            </div>
+            <div style="font-size:0.9rem;">
+              <strong>${consumed.toFixed(0)}</strong> / ${target} kcal
+              <span class="muted">(${pct.toFixed(0)}%)</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill ${fillClass}" style="width:${Math.min(100, pct)}%;"></div>
+            </div>
+            <div class="cat-meta">
+              <div>⚖️ 體重：${escapeHtml(weightText)}</div>
+              <div>💊 保健品：${escapeHtml(suppText)}</div>
+              <div>🛡️ 蚤滴：${escapeHtml(fleaText)}</div>
+              <div>✂️ 指甲：${escapeHtml(nailsText)}</div>
+              <div>🩺 症狀：${escapeHtml(symText)}</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderFeedLogs() {
+      const filterCat = document.getElementById("filterFeedCat").value;
+      const tbody = document.getElementById("feedLogBody");
+      const rows = state.feedLogs.filter(l => filterCat === "ALL" || l.catId === filterCat);
+
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="muted">尚無餵食紀錄</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(l => `
+        <tr>
+          <td>${escapeHtml(l.date)}<br><span class="muted">${escapeHtml(l.time || "")}</span></td>
+          <td><strong>${escapeHtml(l.catName)}</strong></td>
+          <td>${escapeHtml(l.foodName)}${l.note ? `<br><span class="muted">${escapeHtml(l.note)}</span>` : ""}</td>
+          <td>${Number(l.grams).toFixed(1)} g</td>
+          <td><strong>${Number(l.kcal).toFixed(1)}</strong> kcal</td>
+          <td><button type="button" class="danger" onclick="deleteFeedLog('${l.id}')">刪除</button></td>
+        </tr>
+      `).join("");
+    }
+
+    function careTypeLabel(type) {
+      const map = {
+        weight: "體重",
+        supplement: "保健品",
+        flea: "蚤滴",
+        nails: "指甲修剪",
+        symptom: "生理症狀"
+      };
+      return map[type] || type;
+    }
+
+    function renderCareLogs() {
+      const typeFilter = document.getElementById("filterCareType").value;
+      const catFilter = document.getElementById("filterCareCat").value;
+      const tbody = document.getElementById("careLogBody");
+
+      const rows = state.careLogs.filter(l =>
+        (typeFilter === "ALL" || l.type === typeFilter) &&
+        (catFilter === "ALL" || l.catId === catFilter)
+      );
+
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="muted">尚無照護紀錄</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(l => {
+        const badgeClass = l.isSymptom ? "badge badge-symptom" : "badge badge-care";
+        return `
+          <tr>
+            <td>${escapeHtml(l.date)}</td>
+            <td><strong>${escapeHtml(l.catName)}</strong></td>
+            <td><span class="${badgeClass}">${escapeHtml(careTypeLabel(l.type))}</span></td>
+            <td>${escapeHtml(l.summary)}</td>
+            <td><button type="button" class="danger" onclick="deleteCareLog('${l.id}')">刪除</button></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderCatSettings() {
+      const grid = document.getElementById("catEditGrid");
+      const refDate = getSelectedDate();
+
+      grid.innerHTML = state.cats.map(cat => `
+        <div class="cat-edit-box">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong style="color:var(--heading);">${escapeHtml(cat.name)}</strong>
+            <span class="muted">${escapeHtml(formatCatAge(cat, refDate))}</span>
+          </div>
+          <div>
+            <label>名字</label>
+            <input type="text" value="${escapeHtml(cat.name)}" onchange="updateCatField('${cat.id}', 'name', this.value)" />
+          </div>
+          <div>
+            <label>出生日期（選填）</label>
+            <input type="date" value="${escapeHtml(cat.birthDate || "")}" onchange="updateCatField('${cat.id}', 'birthDate', this.value)" />
+          </div>
+          <div>
+            <label>或直接填歲數（選填）</label>
+            <input type="number" min="0" max="30" step="0.5" value="${escapeHtml(String(cat.ageYears ?? ""))}" placeholder="例如：3" onchange="updateCatField('${cat.id}', 'ageYears', this.value)" />
+          </div>
+          <div>
+            <label>每日目標熱量 (kcal)</label>
+            <input type="number" min="1" step="5" value="${escapeHtml(String(cat.targetKcal || 200))}" onchange="updateCatField('${cat.id}', 'targetKcal', this.value)" />
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function updateCatField(catId, field, value) {
+      const cat = state.cats.find(c => c.id === catId);
+      if (!cat) return;
+      if (field === "name") {
+        cat.name = value.trim() || "貓咪";
+        state.feedLogs.forEach(l => { if (l.catId === catId) l.catName = cat.name; });
+        state.careLogs.forEach(l => { if (l.catId === catId) l.catName = cat.name; });
+        state.purchaseLogs.forEach(p => { if (p.targetId === catId) p.targetLabel = cat.name; });
+      } else if (field === "birthDate") {
+        cat.birthDate = value;
+      } else if (field === "ageYears") {
+        cat.ageYears = value === "" ? "" : Number(value);
+      } else if (field === "targetKcal") {
+        cat.targetKcal = Math.max(1, Number(value) || 200);
+      }
+      saveState();
+      renderAll();
+    }
+
+    async function manualSaveCatSettings() {
+      saveState();
+      renderAll();
+      await syncWithCloud(true);
+      const statusEl = document.getElementById("catSaveStatus");
+      if (statusEl) {
+        const nowTime = new Date().toTimeString().slice(0, 8);
+        statusEl.textContent = `已儲存 (${nowTime})`;
+      }
+    }
+
+    function addCareCatalogItem() {
+      const kind = normalizeCareKind(document.getElementById("careItemKind").value);
+      const name = document.getElementById("careItemName").value.trim();
+      const defaultDose = document.getElementById("careItemDefaultDose").value.trim();
+      if (!name) return alert("請輸入名稱或品牌");
+
+      state.careCatalog.push({
+        id: "cc_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        kind,
+        name,
+        defaultDose
+      });
+
+      document.getElementById("careItemName").value = "";
+      document.getElementById("careItemDefaultDose").value = "";
+      saveState();
+      refreshCareCatalogSelectors();
+      renderCareCatalogTable();
+    }
+
+    function deleteCareCatalogItem(id) {
+      state.careCatalog = state.careCatalog.filter(i => i.id !== id);
+      saveState();
+      refreshCareCatalogSelectors();
+      renderCareCatalogTable();
+    }
+
+    function renderCareCatalogTable() {
+      const tbody = document.getElementById("careCatalogTableBody");
+      if (!state.careCatalog.length) {
+        tbody.innerHTML = `<tr><td colspan="4" class="muted">尚未新增保健品、蚤滴或其他項目</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = state.careCatalog.map(item => `
+        <tr>
+          <td><span class="badge badge-care">${escapeHtml(careKindLabel(item.kind))}</span></td>
+          <td><strong>${escapeHtml(item.name)}</strong></td>
+          <td class="muted">${escapeHtml(item.defaultDose || "-")}</td>
+          <td><button type="button" class="danger" onclick="deleteCareCatalogItem('${item.id}')">刪除</button></td>
+        </tr>
+      `).join("");
+    }
+
+    function addFoodItem() {
+      const brand = document.getElementById("foodBrand").value.trim();
+      const name = document.getElementById("foodName").value.trim();
+      const type = document.getElementById("foodType").value;
+      const kcalPer100g = Number(document.getElementById("foodKcalPer100g").value);
+      if (!name) return alert("請輸入品名");
+      if (!kcalPer100g || kcalPer100g <= 0) return alert("請輸入每 100g 熱量");
+
+      const newFood = {
+        id: "food_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        brand,
+        name,
+        type,
+        kcalPer100g
+      };
+      state.foods.push(newFood);
+
+      document.getElementById("foodBrand").value = "";
+      document.getElementById("foodName").value = "";
+      document.getElementById("foodKcalPer100g").value = "";
+      saveState();
+      populateFoodSelectors(brand || "未分類品牌", newFood.id);
+      renderFoodTable();
+    }
+
+    function deleteFoodItem(id) {
+      state.foods = state.foods.filter(f => f.id !== id);
+      saveState();
+      populateFoodSelectors();
+      renderFoodTable();
+    }
+
+    function renderFoodTable() {
+      const tbody = document.getElementById("foodTableBody");
+      if (!state.foods.length) {
+        tbody.innerHTML = `<tr><td colspan="4" class="muted">尚無食物資料</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = state.foods.map(f => `
+        <tr>
+          <td><strong>${escapeHtml(formatFoodDisplay(f))}</strong></td>
+          <td><span class="badge">${escapeHtml(f.type)}</span></td>
+          <td>${Number(f.kcalPer100g)}</td>
+          <td><button type="button" class="danger" onclick="deleteFoodItem('${f.id}')">刪除</button></td>
+        </tr>
+      `).join("");
+    }
+
+    function exportData() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `cat_tracker_backup_${todayStr()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importData(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || "{}"));
+          state = normalizeState(parsed);
+          activeCatId = state.cats[0]?.id || "";
+          writeLocalCache(state);
+          renderAll();
+          await syncWithCloud(true);
+          alert("備份匯入完成！");
+        } catch {
+          alert("檔案格式錯誤，無法匯入");
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = "";
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeJsSingle(str) {
+      return String(str ?? "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    }
+
+    function renderAll() {
+      syncCatDropdowns();
+      renderCatSummary();
+      updateCalc();
+      renderFeedLogs();
+      renderCareLogs();
+      refreshCareCatalogSelectors();
+      renderCareCatalogTable();
+      renderFoodTable();
+      renderPurchaseLogs();
+      renderPriceTracker();
+      renderSpendingStats();
+      renderCatSettings();
+    }
+
+    (async function init() {
+      const t = todayStr();
+      document.getElementById("viewDate").value = t;
+      document.getElementById("careDate").value = t;
+      document.getElementById("buyDate").value = t;
+      document.getElementById("viewDate").addEventListener("change", () => {
+        renderAll();
+      });
+      populateFoodSelectors();
+      updateUnitPricePreview();
+      renderAll();
+      await syncWithCloud(true);
+    })();
+  </script>
+</body>
+</html>
