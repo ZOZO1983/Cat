@@ -82,6 +82,8 @@
     ["pBrandNew", "pProductNew", "pSizeNum"].forEach(id => ($(id).value = ""));
     saveState();
     renderAll();
+    $("tCategory").value = state.purchaseLogs[0].category;
+    renderPriceTracker();
     $("tBrand").value = brand;
     renderPriceTracker();
     $("tItem").value = itemOf(state.purchaseLogs[0]);
@@ -91,8 +93,9 @@
   // ---------- 價格追蹤：選單 + 趨勢圖 + 明細 ----------
   const card = $("priceTrackerBody").closest("section");
   card.innerHTML = `
-    <h2>📈 價格追蹤（單個價格）</h2>
+    <h2>📈 價格追蹤</h2>
     <div class="row">
+      <div><label for="tCategory">分類</label><select id="tCategory"></select></div>
       <div><label for="tBrand">品牌</label><select id="tBrand"></select></div>
       <div><label for="tItem">項目</label><select id="tItem"></select></div>
     </div>
@@ -127,7 +130,8 @@
   }
 
   renderPriceTracker = () => {
-    const logs = tracked();
+    keep("tCategory", uniq(tracked().map(p => p.category)));
+    const logs = tracked().filter(p => p.category === $("tCategory").value);
     keep("tBrand", uniq(logs.map(brandOf)));
     const byBrand = logs.filter(p => brandOf(p) === $("tBrand").value);
     keep("tItem", uniq(byBrand.map(itemOf)));
@@ -154,7 +158,7 @@
       </div>`).join("");
   };
 
-  ["tBrand", "tItem"].forEach(id => $(id).addEventListener("change", () => renderPriceTracker()));
+  ["tCategory", "tBrand", "tItem"].forEach(id => $(id).addEventListener("change", () => renderPriceTracker()));
 
   const originalRenderAll = renderAll;
   renderAll = () => { originalRenderAll(); refreshForm(); };
@@ -302,4 +306,52 @@
     });
   };
   renderPurchaseLogs();
+})();
+
+// ---------- 花費統計：依貓咪篩選 ----------
+(() => {
+  const select = document.createElement("select");
+  select.id = "statsCat";
+  select.style.cssText = "width:auto;font-size:0.85rem;padding:5px 10px;";
+  select.setAttribute("aria-label", "統計對象");
+  document.getElementById("statsGranularity").before(select);
+
+  const originalStats = renderSpendingStats;
+  const originalPeriods = getAvailablePeriods;
+  let allLogs = null;
+
+  // 年月選單仍列出全部紀錄的期間，切換貓咪時不會跳掉
+  getAvailablePeriods = granularity => {
+    const current = state.purchaseLogs;
+    if (allLogs) state.purchaseLogs = allLogs;
+    const periods = originalPeriods(granularity);
+    state.purchaseLogs = current;
+    return periods;
+  };
+
+  renderSpendingStats = () => {
+    const previous = select.value || "ALL";
+    select.innerHTML = `<option value="ALL">全部四貓</option>` +
+      state.cats.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join("");
+    select.value = state.cats.some(c => c.id === previous) ? previous : "ALL";
+
+    allLogs = state.purchaseLogs;
+    try {
+      if (select.value !== "ALL") {
+        // 個別貓咪：自己的費用全額 + 共用費用均分
+        state.purchaseLogs = allLogs.flatMap(p => {
+          if (p.targetId === select.value) return [p];
+          if (p.targetId && p.targetId !== "ALL_CATS") return [];
+          return [{ ...p, totalPrice: getPurchaseTotal(p) / state.cats.length }];
+        });
+      }
+      originalStats();
+    } finally {
+      state.purchaseLogs = allLogs;
+      allLogs = null;
+    }
+  };
+
+  select.addEventListener("change", () => renderSpendingStats());
+  renderSpendingStats();
 })();
