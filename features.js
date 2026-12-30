@@ -355,3 +355,195 @@
   select.addEventListener("change", () => renderSpendingStats());
   renderSpendingStats();
 })();
+
+// ---------- 從農業部寵物食品資料帶入熱量 ----------
+(() => {
+  const $ = id => document.getElementById(id);
+  const API = "https://data.moa.gov.tw/Service/OpenData/TransService.aspx?UnitId=wxV177kLhEE3";
+  const panel = document.createElement("div");
+  panel.style.marginBottom = "12px";
+  panel.innerHTML = `
+    <button type="button" class="secondary">查農業部資料</button>
+    <div class="muted" role="status" style="margin-top:6px;"></div>
+    <select style="display:none;margin-top:6px;" aria-label="查詢結果"></select>
+    <div class="muted" style="margin-top:6px;"></div>`;
+  $("foodKcalPer100g").closest(".row").after(panel);
+  const [button, status, results, detail] = panel.children;
+
+  let cache = null;
+  let matches = [];
+  const get = (row, ...keys) => String(keys.map(k => row[k]).find(Boolean) || "");
+  const normalize = text => text.normalize("NFKC").toLowerCase().replace(/\s+/g, "");
+  const nameOf = r => get(r, "fname", "食品名稱");
+  const firmOf = r => get(r, "flegalname", "廠商名稱");
+
+  async function load() {
+    if (cache) return cache;
+    for (const url of ["petfood.json", API]) {
+      try {
+        const res = await fetch(url);
+        if (!res.ok) continue;
+        const data = await res.json();
+        if (Array.isArray(data) && data.length) return (cache = data);
+      } catch (err) {
+        console.warn("讀取失敗", url, err);
+      }
+    }
+    throw new Error("讀不到資料，請把 petfood.json 放到網頁同一個資料夾");
+  }
+
+  // 只有清楚標示「每 100g」或「每公斤」時才自動換算
+  function kcalPer100g(text) {
+    const t = text.normalize("NFKC").toLowerCase().replace(/,/g, "");
+    const energy = "(?:kcal|大卡|千卡)";
+    const basis = "(100\\s*(?:g|公克|克)|1000\\s*(?:g|公克|克)|1?\\s*(?:kg|公斤))";
+    const after = t.match(new RegExp(`(\\d+(?:\\.\\d+)?)\\s*${energy}\\s*(?:/|每|per)\\s*${basis}`));
+    const before = t.match(new RegExp(`(?:每|/|per)\\s*${basis}[^\\d]{0,12}(\\d+(?:\\.\\d+)?)\\s*${energy}`));
+    const value = after ? Number(after[1]) : before ? Number(before[2]) : 0;
+    const unit = after ? after[2] : before ? before[1] : "";
+    if (!value) return 0;
+    return Math.round((/^100(?!0)/.test(unit) ? value : value / 10) * 10) / 10;
+  }
+
+  function choose() {
+    const row = matches[results.value];
+    $("foodKcalPer100g").value = "";
+    detail.textContent = "";
+    if (!row) return;
+    const nutrition = get(row, "fnut", "主要營養成分及含量");
+    const kcal = kcalPer100g(nutrition);
+    if (kcal) $("foodKcalPer100g").value = kcal;
+    detail.textContent = (kcal ? `已帶入 ${kcal} kcal/100g，請對照包裝確認。` : "沒有可換算的熱量，請自行填寫。") +
+      ` 登錄內容：${nutrition}`;
+  }
+
+  button.onclick = async () => {
+    const terms = [$("foodBrand").value, $("foodName").value]
+      .join(" ").split(/\s+/).map(normalize).filter(Boolean);
+    if (!terms.length) return alert("請先輸入品牌或品名");
+    status.textContent = "查詢中...";
+    results.style.display = "none";
+    detail.textContent = "";
+    $("foodKcalPer100g").value = "";
+    try {
+      const data = await load();
+      matches = data.filter(r => {
+        const text = normalize(nameOf(r) + firmOf(r));
+        return terms.every(term => text.includes(term));
+      }).slice(0, 50);
+      status.textContent = matches.length
+        ? `找到 ${matches.length} 筆（資料共 ${data.length} 筆），請選擇`
+        : `查無資料（資料共 ${data.length} 筆），可縮短關鍵字或自行填寫熱量`;
+      if (!matches.length) return;
+      results.innerHTML = `<option value="">-- 選擇產品 --</option>` + matches.map((r, i) =>
+        `<option value="${i}">${escapeHtml(nameOf(r))}｜${escapeHtml(firmOf(r))}</option>`).join("");
+      results.style.display = "";
+    } catch (err) {
+      status.textContent = err.message;
+    }
+  };
+  results.onchange = choose;
+})();
+
+// ---------- 餵食與照護紀錄編輯 ----------
+(() => {
+  const dialog = document.createElement("dialog");
+  dialog.className = "card";
+  dialog.style.cssText = "width:min(420px,92vw);max-height:90vh;overflow:auto;color:var(--text);";
+  document.body.appendChild(dialog);
+
+  const input = (label, name, value, attrs = "") =>
+    `<div><label>${label}</label><input name="${name}" value="${escapeHtml(value ?? "")}" ${attrs}></div>`;
+  const catSelect = current => `<div><label>貓咪</label><select name="catId">${state.cats.map(c =>
+    `<option value="${c.id}" ${c.id === current ? "selected" : ""}>${escapeHtml(c.name)}</option>`).join("")}</select></div>`;
+
+  function show(title, fields, save) {
+    dialog.innerHTML = `<form style="display:grid;gap:8px;">
+      <h2 style="margin:0;">${title}</h2>${fields}
+      <button type="submit">儲存修改</button>
+      <button type="button" class="secondary" data-cancel>取消</button></form>`;
+    const form = dialog.querySelector("form");
+    dialog.querySelector("[data-cancel]").onclick = () => dialog.close();
+    form.onsubmit = event => {
+      event.preventDefault();
+      dialog.close();
+      save(Object.fromEntries(new FormData(form)));
+    };
+    dialog.showModal();
+    return form;
+  }
+
+  // 用新 ID 取代舊紀錄，避免同步時被雲端舊資料蓋回
+  function replace(key, oldId, prefix, changes, remove) {
+    const old = state[key].find(x => x.id === oldId);
+    if (!old) return alert("這筆紀錄已被刪除");
+    const cat = state.cats.find(c => c.id === changes.catId);
+    state[key].unshift({
+      ...old, ...changes,
+      catName: cat ? cat.name : old.catName,
+      id: prefix + Date.now() + "_" + Math.random().toString(36).slice(2, 6)
+    });
+    remove(oldId);
+  }
+
+  function editFeed(id) {
+    const log = state.feedLogs.find(x => x.id === id);
+    if (!log) return;
+    const form = show("編輯餵食紀錄",
+      input("日期", "date", log.date, 'type="date" required') +
+      input("時間", "time", log.time, 'type="time"') +
+      catSelect(log.catId) +
+      input("食物", "foodName", log.foodName, "required") +
+      input("用量 (g)", "grams", log.grams, 'type="number" min="0" step="any" required') +
+      input("熱量 (kcal)", "kcal", log.kcal, 'type="number" min="0" step="any" required') +
+      input("備註", "note", log.note),
+      v => replace("feedLogs", id, "feed_", { ...v, grams: Number(v.grams), kcal: Number(v.kcal) }, deleteFeedLog));
+    // 改用量時，依原本的熱量比例重算
+    const rate = Number(log.grams) > 0 ? Number(log.kcal) / Number(log.grams) : 0;
+    form.elements.grams.oninput = () => {
+      if (rate) form.elements.kcal.value = (Number(form.elements.grams.value) * rate).toFixed(1);
+    };
+  }
+
+  function editCare(id) {
+    const log = state.careLogs.find(x => x.id === id);
+    if (!log) return;
+    show(`編輯${careTypeLabel(log.type)}紀錄`,
+      input("日期", "date", log.date, 'type="date" required') +
+      catSelect(log.catId) +
+      input("內容", "summary", log.summary, "required"),
+      v => replace("careLogs", id, "care_", v, deleteCareLog));
+  }
+
+  function addButtons(bodyId, edit) {
+    document.querySelectorAll(`#${bodyId} button.danger`).forEach(remove => {
+      const id = remove.getAttribute("onclick").split("'")[1];
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "secondary";
+      button.textContent = "編輯";
+      button.style.cssText = "padding:4px 8px;font-size:0.8rem;margin-bottom:4px;";
+      button.onclick = () => edit(id);
+      remove.before(button);
+    });
+  }
+
+  // 同時依日期新到舊排序，避免同步後順序跑掉
+  const newestFirst = (a, b) =>
+    `${b.date} ${b.time || ""}`.localeCompare(`${a.date} ${a.time || ""}`) || (b.createdAt || 0) - (a.createdAt || 0);
+
+  const originalFeed = renderFeedLogs;
+  renderFeedLogs = () => {
+    state.feedLogs.sort(newestFirst);
+    originalFeed();
+    addButtons("feedLogBody", editFeed);
+  };
+  const originalCare = renderCareLogs;
+  renderCareLogs = () => {
+    state.careLogs.sort(newestFirst);
+    originalCare();
+    addButtons("careLogBody", editCare);
+  };
+  renderFeedLogs();
+  renderCareLogs();
+})();
