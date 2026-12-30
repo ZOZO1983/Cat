@@ -37,7 +37,7 @@
   }
 
   function refreshForm() {
-    const logs = tracked();
+    const logs = tracked().filter(p => p.category === $("buyCategory").value);
     fill("pBrand", uniq(logs.map(brandOf)));
     const byBrand = logs.filter(p => brandOf(p) === $("pBrand").value);
     fill("pProduct", uniq(byBrand.map(productOf)));
@@ -203,4 +203,103 @@
   const originalRenderAll = renderAll;
   renderAll = () => { originalRenderAll(); refresh(); };
   refresh();
+})();
+
+// ---------- 費用明細編輯 ----------
+(() => {
+  const dialog = document.createElement("dialog");
+  dialog.className = "card";
+  dialog.style.cssText = "width:min(420px,92vw);max-height:90vh;overflow:auto;color:var(--text);";
+  const field = (label, name, attrs = "") => `<div><label>${label}</label><input name="${name}" ${attrs}></div>`;
+  const categories = [...document.getElementById("buyCategory").options].map(o => `<option>${o.value}</option>`).join("");
+  dialog.innerHTML = `
+    <form style="display:grid;gap:8px;">
+      <h2 style="margin:0;">編輯費用紀錄</h2>
+      ${field("日期", "date", 'type="date" required')}
+      <div><label>分類</label><select name="category">${categories}</select></div>
+      ${field("品牌（醫療可不填）", "brand", 'list="eBrands"')}
+      ${field("品項 / 醫療項目名稱", "product", "required")}
+      ${field("容量", "size", 'type="number" min="0" step="any"')}
+      ${field("單位", "unit")}
+      ${field("通路", "channel", 'list="eChannels"')}
+      ${field("總金額 (元)", "totalPrice", 'type="number" min="0" step="any" required')}
+      ${field("數量", "qtyNum", 'type="number" min="0.01" step="any" required')}
+      <div><label>適用對象</label><select name="targetId"></select></div>
+      ${field("備註", "note")}
+      <datalist id="eBrands"></datalist><datalist id="eChannels"></datalist>
+      <button type="submit">儲存修改</button>
+      <button type="button" class="secondary" data-cancel>取消</button>
+    </form>`;
+  document.body.appendChild(dialog);
+  const form = dialog.querySelector("form");
+  const el = name => form.elements[name];
+  dialog.querySelector("[data-cancel]").onclick = () => dialog.close();
+
+  const list = key => [...new Set(state.purchaseLogs.map(p => p[key]).filter(Boolean))]
+    .map(v => `<option value="${escapeHtml(v)}"></option>`).join("");
+  let editingId = "";
+
+  function open(id) {
+    const record = state.purchaseLogs.find(p => p.id === id);
+    if (!record) return;
+    editingId = id;
+    dialog.querySelector("#eBrands").innerHTML = list("brand");
+    dialog.querySelector("#eChannels").innerHTML = list("channel");
+    el("targetId").innerHTML = `<option value="ALL_CATS">四貓共用</option>` +
+      state.cats.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join("");
+    ["date", "category", "size", "unit", "channel", "note"].forEach(k => (el(k).value = record[k] ?? ""));
+    el("brand").value = record.brand === "未分類" ? "" : record.brand || "";
+    el("product").value = record.product || record.itemName;
+    el("totalPrice").value = getPurchaseTotal(record);
+    el("qtyNum").value = record.qtyNum || 1;
+    el("targetId").value = record.targetId || "ALL_CATS";
+    dialog.showModal();
+  }
+
+  form.onsubmit = event => {
+    event.preventDefault();
+    const record = state.purchaseLogs.find(p => p.id === editingId);
+    dialog.close();
+    if (!record) return alert("這筆紀錄已被刪除");
+
+    const value = name => el(name).value.trim();
+    const medical = value("category") === "醫療";
+    const brand = medical ? "" : value("brand");
+    const size = medical ? "" : value("size");
+    const unit = size ? value("unit") : "";
+    const product = value("product");
+    const totalPrice = Number(value("totalPrice"));
+    const qtyNum = Number(value("qtyNum"));
+    const cat = state.cats.find(c => c.id === value("targetId"));
+
+    // 用新 ID 取代舊紀錄，避免同步時被雲端舊資料蓋回
+    state.purchaseLogs.unshift({
+      ...record,
+      id: "buy_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+      date: value("date"), category: value("category"),
+      brand: brand || "未分類", product, size, unit,
+      itemName: [brand, product, size + unit].filter(Boolean).join(" "),
+      channel: value("channel") || "未註明通路",
+      totalPrice, qtyNum, qty: `${qtyNum}`, unitPrice: totalPrice / qtyNum,
+      targetId: value("targetId"), targetLabel: cat ? cat.name : "四貓共用",
+      note: value("note")
+    });
+    deletePurchaseLog(editingId);
+  };
+
+  const originalRender = renderPurchaseLogs;
+  renderPurchaseLogs = () => {
+    originalRender();
+    document.querySelectorAll("#purchaseLogBody button.danger").forEach(remove => {
+      const id = remove.getAttribute("onclick").split("'")[1];
+      const edit = document.createElement("button");
+      edit.type = "button";
+      edit.className = "secondary";
+      edit.textContent = "編輯";
+      edit.style.cssText = "padding:4px 8px;font-size:0.8rem;margin-bottom:4px;";
+      edit.onclick = () => open(id);
+      remove.before(edit);
+    });
+  };
+  renderPurchaseLogs();
 })();
