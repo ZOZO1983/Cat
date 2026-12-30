@@ -160,3 +160,47 @@
   renderAll = () => { originalRenderAll(); refreshForm(); };
   renderAll();
 })();
+
+// ---------- 通路名稱改成選單 ----------
+(() => {
+  const NEW = "__new__";
+  const presetSelect = document.getElementById("buyChannelSelect");
+  const input = document.getElementById("buyChannel");
+  const presets = [...presetSelect.options].map(o => o.value).filter(Boolean);
+  presetSelect.parentElement.style.display = "none";
+
+  const select = document.createElement("select");
+  select.id = "pChannel";
+  input.before(select);
+  input.placeholder = "輸入新通路";
+  input.style.marginTop = "6px";
+
+  function refresh() {
+    const current = select.value === NEW ? NEW : input.value.trim();
+    const used = state.purchaseLogs.map(p => p.channel).filter(c => c && c !== "未註明通路");
+    const channels = [...new Set([...presets, ...used])];
+    select.innerHTML = `<option value="">未註明通路</option>` +
+      channels.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("") +
+      `<option value="${NEW}">＋ 新增</option>`;
+    select.value = channels.includes(current) || current === NEW ? current : "";
+    input.style.display = select.value === NEW ? "" : "none";
+  }
+
+  select.addEventListener("change", () => {
+    input.value = select.value === NEW ? "" : select.value;
+    input.style.display = select.value === NEW ? "" : "none";
+  });
+
+  const originalAdd = addPurchaseLog;
+  addPurchaseLog = () => {
+    const before = state.purchaseLogs.length;
+    originalAdd();
+    if (state.purchaseLogs.length === before) return;
+    if (select.value === NEW) select.value = "";
+    refresh();
+  };
+
+  const originalRenderAll = renderAll;
+  renderAll = () => { originalRenderAll(); refresh(); };
+  refresh();
+})();
